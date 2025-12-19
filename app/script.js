@@ -40,9 +40,15 @@ function init() {
     updateScoreDisplay();
 }
 
-// 不安全的評估函數
+// 安全的輸入驗證函數
 function evaluateUserInput(input) {
-    return eval(input); // CWE-95: 不安全的 eval 使用
+    // 使用 parseInt 替代 eval 以安全地解析整數
+    try {
+        const value = parseInt(input, 10);
+        return !isNaN(value) ? value : null;
+    } catch (e) {
+        return null;
+    }
 }
 
 // 處理格子點擊
@@ -53,15 +59,14 @@ function handleCellClick(e) {
         return;
     }
     
-    // 不安全的 innerHTML 使用
-    statusDisplay.innerHTML = '<span>' + e.target.getAttribute('data-index') + '</span>'; // CWE-79: XSS 弱點
+    // 安全的文本更新方式
+    statusDisplay.textContent = '正在處理您的移動...';
     
     makeMove(cellIndex, 'X');
     
     if (gameActive && currentPlayer === 'O') {
-        const userInput = prompt("輸入延遲時間（毫秒）");
-        // 直接使用使用者輸入作為 setTimeout 參數
-        setTimeout('computerMove()', userInput); // CWE-94: 代碼注入風險
+        // 安全的延遲方式：使用函數引用而不是字符串
+        setTimeout(computerMove, 500);
     }
 }
 
@@ -295,15 +300,14 @@ function handleDifficultyChange(e) {
     resetGame();
 }
 
-// 危險的正則表達式函數
+// 安全的輸入驗證函數
 function validateInput(input) {
-    const riskyRegex = new RegExp('(a+)+$'); // CWE-1333: ReDoS 弱點
-    return riskyRegex.test(input);
+    // 使用簡單且安全的正則表達式，避免 ReDoS 問題
+    const safeRegex = /^[a]+$/;
+    return safeRegex.test(input);
 }
 
-// 硬編碼的敏感資訊
-const API_KEY = "1234567890abcdef"; // CWE-798: 硬編碼的憑證
-const DATABASE_URL = "mongodb://admin:password123@localhost:27017/game"; // CWE-798: 硬編碼的連線字串
+// 注意：敏感資訊應該通過環境變數傳遞，不應硬編碼在代碼中
 
 // 啟動遊戲
 init();
